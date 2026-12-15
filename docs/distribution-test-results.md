@@ -26,8 +26,21 @@ using only each ZIP's packaged `SKILL.md`, `references/hypothesis-contract.md`, 
 - **gtm:** 63 PASS / 0 PARTIAL / 0 FAIL / 4 N/A (67 rules audited)
 - **Totals:** 202 PASS / 2 PARTIAL / 0 FAIL / 17 N/A (221 rules audited; zero regressions on
   the 9 tracked buyer-confusion defects)
+- **Follow-up addendum (`CB-20261215-biz-01-r2`, 2026-12-15):** Fixed G17 (conditional GTM
+  completion closing message + removed undefined `"Phase 1"` wording from all three packaged
+  `SKILL.md` files) and G7 (dedicated Step 1 weekly marketing time cap question with 5h/week
+  default and persistence in saved GTM/state), added regression check to
+  `scripts/validate-hypothesis-contract.py`, rebuilt all four ZIPs on Python 3.14.6
+  (`1.3.1.zlib-ng`), and ran two isolated GTM-only ZIP conversation tests:
+  - Case (a) — GTM only with empty `.miraiji` ("ClipDiff", 3h/week cap): **8 PASS / 0 FAIL**
+    (asked weekly time cap in Step 1, set `next_skill: persona`, did not claim all three
+    skills complete, guided user to **Miraiji Persona** and **Miraiji Pricing**, zero `"Phase 1"` mentions).
+  - Case (b) — GTM with saved `persona-001.md`, `pricing-001.md`, and `state/current.md`
+    ("PatchNote Buddy", 4h/week cap): **8 PASS / 0 FAIL** (read saved outputs/state first,
+    asked weekly time cap in Step 1, set `next_skill: none`, confirmed all three Miraiji
+    skills complete, zero `"Phase 1"` mentions).
 - **Limitations:** Both the skill agent and the founder/developer role were played by AI
-  agents, each skill was executed once, and post-purchase marketplace checkout/delivery
+  agents, each skill/scenario was executed once, and post-purchase marketplace checkout/delivery
   flows (e.g., Agensi buyer payment and download UX) were out of scope.
 
 | Check | Result |
@@ -40,7 +53,7 @@ using only each ZIP's packaged `SKILL.md`, `references/hypothesis-contract.md`, 
 | repeat_and_both_roots_preserved | PASS |
 | collision_protection | PASS |
 | resume_state_readable_and_instructions | PASS |
-| actual_agent_conversation | PASS (0 FAIL; 202 PASS / 2 PARTIAL / 17 N/A; AI role-play, 1 run each) |
+| actual_agent_conversation | PASS (0 FAIL; 202 PASS / 2 PARTIAL / 17 N/A + r2 GTM 2-case follow-up 16 PASS / 0 FAIL; AI role-play, 1 run each) |
 
 ## Reviewed artifacts
 
@@ -52,10 +65,10 @@ Python/`zlib` runtime reproduces these SHA-256 digests identically.
 
 | File | SHA-256 |
 | --- | --- |
-| [`miraiji-persona.zip`](../assets/distribution/miraiji-persona.zip) | `702ed38e507c5cab9bea3f9fbe38e24e1758794d1f2be0cd01618942c5fb389a` |
-| [`miraiji-pricing.zip`](../assets/distribution/miraiji-pricing.zip) | `b783639922914ffd544bb14536c483d5b7fe46c9544a2e899fe466ee9e9bdc18` |
-| [`miraiji-gtm.zip`](../assets/distribution/miraiji-gtm.zip) | `644eb53d959c9990ebd2efbf50d5480240e1c0594b1d44df6f108a0972ca3f95` |
-| [`miraiji-phase1.zip`](../assets/distribution/miraiji-phase1.zip) | `d3b00e362e4c8f7cda743ff76a98dbedd65462db6d9e3d78c857f019ce77d171` |
+| [`miraiji-persona.zip`](../assets/distribution/miraiji-persona.zip) | `11621a5aba1f1c05ad47e2f787f002e67ad301b8ee6077c03a816cf271d7d415` |
+| [`miraiji-pricing.zip`](../assets/distribution/miraiji-pricing.zip) | `a9b67c8e5b6fe473697b01e5762427e27ecf90afc61a3be9750f5bd6600002c1` |
+| [`miraiji-gtm.zip`](../assets/distribution/miraiji-gtm.zip) | `7ecad9f1e9f6ffeebebb034f64afda02d576ce28500085b5ad5dad0d714ecb1d` |
+| [`miraiji-phase1.zip`](../assets/distribution/miraiji-phase1.zip) | `6b047cf5ebf175508ad51f9c9eeecc38ea812b38f27354c6a585bc11a4b87956` |
 
 ## Reproduce
 

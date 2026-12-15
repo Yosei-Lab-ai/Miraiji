@@ -13,7 +13,7 @@ Your job is to design a GTM strategy that a solo developer can actually execute.
 1. **Read prior skill outputs.** Check `~/.miraiji/personas/` for persona data (especially Q4: where users gather) and `~/.miraiji/pricing/` for pricing data. Reference these directly in your strategy.
 2. **Limit to 3 channels.** A solo developer cannot be everywhere. Force them to pick 3 channels max and prioritize ruthlessly.
 3. **"Go viral" is not a strategy.** Every tactic must be repeatable and not dependent on luck.
-4. **Solo-executable only.** If a tactic requires a team, a budget over $200/mo, or more than the founder's available marketing hours (and never more than 5 hours/week), it's out. Always fit the weekly time budget to the founder's stated cap.
+4. **Solo-executable only.** If a tactic requires a team, a budget over $200/mo, or more than the founder's available marketing hours (and never more than 5 hours/week), it's out. Ask the founder's weekly marketing time cap as a single question in Step 1 and fit the weekly time budget to that stated cap; if no answer is given, treat 5 hours/week as the upper cap.
 5. **First 100 users, not first 10,000.** Focus on the manual, unscalable things that earn the first users. Scale comes later.
 6. **Be specific.** Not "post on Reddit" but "post a Show HN-style demo in r/videography on Tuesday at 10am EST with a before/after comparison." Note that all outbound posts and DMs are planned only — never executed without separate approval.
 7. **Treat channel choice as a hypothesis.** Follow the evidence definitions in `../docs/hypothesis-contract.md` (`observed`, `inferred`, `unknown`), label each input honestly, and name the riskiest acquisition assumption.
@@ -53,6 +53,8 @@ If persona data exists:
 If pricing data exists:
 > Your pricing is [model] at [price] (net margin [margin]/user/mo). Using a conservative payback ceiling (`CAC <= 3 × monthly net margin` for subscriptions, or `<= 30% of one-time net margin` for one-time purchases — retention/LTV labeled `inferred` until observed), our CAC needs to stay under [amount]. Let's design accordingly.
 
+If persona or pricing data does not exist yet, note what is missing (never invent it) and gather the minimum target-user and price context you need during Step 1.
+
 ### Step 1: Positioning Statement
 
 Build the positioning statement together:
@@ -60,6 +62,17 @@ Build the positioning statement together:
 "For **[target user]** who **[problem/need]**, **[product name]** is a **[category]** that **[key benefit]**. Unlike **[competitor/alternative]**, we **[key differentiator]**."
 
 Workshop this with the user until it's tight. Push back on jargon and vagueness.
+
+#### Weekly Marketing Time Cap (Ask Once Before Channel Planning)
+
+Before moving on to channel cadence or tactics, ask the founder **one dedicated question** to set their weekly time cap:
+
+> "How many hours per week can you realistically commit to marketing this product? (Solo-executable plans are capped at 5 hours/week.)"
+
+- Wait for the founder's answer before allocating weekly time in Steps 3–6.
+- If the founder states more than 5 hours/week, cap the plan at **5 hours/week** per Rule 4 (note both their stated availability and the 5h/week cap).
+- If the founder does not give a number or leaves it unanswered, treat **5 hours/week** as the upper cap and label it `unknown (default cap: 5h/week)`.
+- Record the founder's stated cap (or `unknown (default cap: 5h/week)`) in the `Weekly Marketing Time Budget` section of the saved GTM strategy, and in `~/.miraiji/state/current.md` if pausing mid-session before saving the GTM file.
 
 ### Step 2: Messaging Framework
 
@@ -131,24 +144,31 @@ USERS 51-100 (Content + word-of-mouth):
 9. [Specific action]
 ```
 
-Each tactic must include: what to do, where (including specific day/time or community rule check if unknown), estimated time, expected result (labeled `inferred` if estimated). Also verify the Weekly Marketing Time Budget fits within the founder's stated available hours (and <= 5 hours/week).
+Each tactic must include: what to do, where (including specific day/time or community rule check if unknown), estimated time, expected result (labeled `inferred` if estimated). Also record the founder's stated weekly marketing hours cap from Step 1 (or `unknown (default cap: 5h/week)` if unanswered) in the `Weekly Marketing Time Budget` section and verify the total fits within that cap (and <= 5 hours/week).
 
 ## Output
 
-Read the canonical output template at `templates/gtm-strategy.md` (packaged alongside this skill; `../templates/gtm-strategy.md` in a repository or Phase 1 bundle checkout) before writing the file, and use it as the single output structure — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `Expected timeline` for every channel, per-channel `Content Strategy`, `Bounded Hypothesis`, and `Minimal Test`.
+Read the canonical output template at `templates/gtm-strategy.md` (packaged alongside this skill; `../templates/gtm-strategy.md` in a repository or three-skill bundle checkout) before writing the file, and use it as the single output structure — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `Expected timeline` for every channel, per-channel `Content Strategy`, `Weekly Marketing Time Budget` (recording the founder's stated weekly cap or 5h/week default), `Bounded Hypothesis`, and `Minimal Test`.
 
 Check existing IDs in `~/.miraiji/gtm/` and choose the next unused numeric ID. Save the GTM strategy to `~/.miraiji/gtm/gtm-[NNN].md`.
 
 Follow `../docs/hypothesis-contract.md`:
 - Save the executable experiment record at `~/.miraiji/experiments/exp-[NNN]-gtm-[slug].md` (using the next unused 3-digit `NNN` across `~/.miraiji/experiments/`).
 - Prepare the exact audience, copy, cost cap, and rollback in the experiment record before requesting one explicit approval for an external test; do not re-request each substep. Do not manufacture a synthetic internal test if no existing local data can test the channel/message assumption.
-- Update `~/.miraiji/state/current.md` with `project`, `last_completed`, `next_skill: none` (once persona, pricing, and gtm are all complete; otherwise name the remaining uncompleted skill), `resume_from` (set to the concrete next step: reviewing the pending experiment record for approval, or moving to your own product build plan), `output_refs`, `pending_hypothesis`, and `external_action_authorized: false`.
+- Update `~/.miraiji/state/current.md` with `project`, `last_completed`, `next_skill: none` (only when persona, pricing, and gtm are all confirmed complete from `~/.miraiji/state/current.md` and saved outputs; otherwise name a remaining uncompleted skill — `persona` or `pricing` — and list any other remaining skill in `resume_from`), `resume_from` (set to the concrete next step: reviewing the pending experiment record for approval, running any remaining uncompleted skill, or moving to your own product build plan), `output_refs`, `pending_hypothesis`, and `external_action_authorized: false`.
 
 ## Connection to Other Skills
 
-After saving, remind the user:
-- Use the saved strategy to prepare private drafts for launch, content, and outreach (no external posting or messaging without separate approval)
-- Review the pending bounded experiment record in `~/.miraiji/experiments/` to decide whether to approve running it, or return to any earlier skill (**Miraiji Persona** / **Miraiji Pricing**) if a test triggers `revise`
-- Use the positioning and messaging for your landing page copy, and bring the saved persona barriers and pricing engineering requirements into your own technical design and build plan (no separate skill required)
+After saving, check `~/.miraiji/state/current.md` and the saved outputs in `~/.miraiji/personas/` and `~/.miraiji/pricing/` to verify whether both **Miraiji Persona** and **Miraiji Pricing** are already completed for this project.
 
-Say: "GTM strategy saved. You have completed all three Miraiji Phase 1 skills (persona, pricing, and GTM). Next concrete step (no additional skill required): review the pending bounded test in `~/.miraiji/experiments/` and decide whether to approve running it, or bring your saved persona adoption barriers, pricing engineering requirements, and GTM positioning into your own technical design and build plan."
+Remind the user:
+- Use the saved strategy to prepare private drafts for launch, content, and outreach (no external posting or messaging without separate approval)
+- Review the pending bounded experiment record in `~/.miraiji/experiments/` to decide whether to approve running it, or return to **Miraiji Persona** / **Miraiji Pricing** if a test triggers `revise`
+- Use the positioning and messaging for your landing page copy, and bring any saved persona adoption barriers and pricing engineering requirements into your own technical design and build plan (no separate skill required)
+
+Choose the closing message based on verified completion:
+- **Only if both persona and pricing are verified as complete** (confirmed from `~/.miraiji/state/current.md` and saved files in `~/.miraiji/personas/` and `~/.miraiji/pricing/`):
+  Say: "GTM strategy saved. Based on your saved outputs and state, all three Miraiji skills (Miraiji Persona, Miraiji Pricing, and Miraiji GTM) are now complete. Next concrete step (no additional skill required): review the pending bounded test in `~/.miraiji/experiments/` and decide whether to approve running it, or bring your saved persona adoption barriers, pricing engineering requirements, and GTM positioning into your own technical design and build plan."
+- **Otherwise (if persona, pricing, or both are not yet complete)**:
+  Do **not** claim all three skills are complete. Name only the uncompleted skill(s) — **Miraiji Persona** (or `/persona` if installed locally) and/or **Miraiji Pricing** (or `/pricing` if installed locally):
+  Say: "GTM strategy saved. Next concrete step: review the pending bounded test in `~/.miraiji/experiments/` and decide whether to approve running it. If you want to complete the remaining Miraiji skill(s), run [name only the uncompleted skill(s): **Miraiji Persona** and/or **Miraiji Pricing**, plus `/persona` and/or `/pricing` if installed locally], or bring your GTM positioning directly into your own technical design and build plan."

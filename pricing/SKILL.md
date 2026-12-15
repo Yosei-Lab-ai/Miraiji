@@ -139,7 +139,7 @@ ACCESS / LIMIT ENFORCEMENT SPEC (for your own technical design or implementation
 
 ## Output
 
-Read the canonical output template at `templates/pricing.md` (packaged alongside this skill; `../templates/pricing.md` in a repository or Phase 1 bundle checkout) before writing the file, and use it as the single output structure — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `Bounded Hypothesis`, and `Minimal Test`. Omit the Free Tier subsection if the chosen model is paid-only.
+Read the canonical output template at `templates/pricing.md` (packaged alongside this skill; `../templates/pricing.md` in a repository or three-skill bundle checkout) before writing the file, and use it as the single output structure — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `Bounded Hypothesis`, and `Minimal Test`. Omit the Free Tier subsection if the chosen model is paid-only.
 
 Check existing IDs in `~/.miraiji/pricing/` and choose the next unused numeric ID. Save the pricing document to `~/.miraiji/pricing/pricing-[NNN].md`.
 

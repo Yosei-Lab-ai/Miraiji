@@ -62,6 +62,9 @@ def main() -> int:
             ],
         )
     errors += require("gtm/SKILL.md", ["next_skill: none"])
+    gtm_text = (ROOT / "gtm/SKILL.md").read_text(encoding="utf-8")
+    if "You have completed all three" in gtm_text:
+        errors.append("gtm/SKILL.md: unconditional 'You have completed all three' closing statement remains")
     for template in ("persona.md", "pricing.md", "gtm-strategy.md"):
         errors += require(
             f"templates/{template}",
