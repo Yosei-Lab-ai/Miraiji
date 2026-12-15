@@ -1,8 +1,8 @@
 ---
 status: hypothesis
-evidence_status: observed | inferred | unknown
-decision: ready_to_run | measurement_repair | revise | adopt | reject
-execution_mode: internal_autorun | external_approval_required
+evidence_status: observed | inferred | unknown # choose one value only
+decision: ready_to_run | measurement_repair | revise | adopt | reject # choose one value only
+execution_mode: internal_autorun | external_approval_required # choose one value only
 resume_from: [next skill or concrete next step]
 external_action_authorized: false
 ---
@@ -30,19 +30,20 @@ external_action_authorized: false
 - **Limits:** [specific limits or trial window]
 - **Goal:** [acquisition / trial / community]
 
-### Pro Tier — $[X]/mo
-- **Included:** [features above free/trial]
-- **Target conversion:** [X]% (label as inferred/benchmark if unmeasured)
-- **Upsell trigger:** [what makes users upgrade]
+### Paid / Pro Tier — $[X] [/mo | one-time | per usage unit] (replace with Alternative Monetization Path if Free / OSS)
+- **Included:** [features above free/trial, or core paid offering]
+- **Target conversion:** [X]% (label as inferred/benchmark if unmeasured; or N/A if paid-only / Free / OSS)
+- **Upsell trigger:** [what makes users upgrade or buy; or N/A if not applicable]
 
 ### [Additional tiers if applicable]
 
 ## Break-Even Analysis
-- **Monthly fixed cash costs:** $[X]
-- **Variable cost per paid user:** $[X]
-- **Margin per paid user:** $[X]
-- **Cash break-even:** [N_cash] paying users (covers monthly fixed cash costs only)
-- **Time-inclusive break-even (optional):** [N_time] paying users (if founder time target of $[Y]/mo is included; otherwise N/A)
+- **Pricing unit & basis:** [recurring per user/mo | one-time per sale | usage-based per <unit> | Free / OSS (no direct user fee)]
+- **Monthly fixed cash costs:** $[X]/mo
+- **Variable cost per unit:** $[X] [/user/mo | /sale | /unit]
+- **Net margin per unit:** $[X] [/user/mo | /sale | /unit]
+- **Cash break-even:** [N_cash active paying users (subscription) | N_cash new sales/month (one-time) | N_cash billed units/month (usage-based) | N/A — margin <= $0, break-even not achievable with current direct pricing; revisit monetization path or cost structure] (covers monthly fixed cash costs only)
+- **Time-inclusive break-even (optional):** [N_time active paying users | N_time new sales/month | N_time billed units/month | N/A] (if founder time target of $[Y]/mo is included and net margin > $0; otherwise N/A)
 - **Target timeline:** [X] months (label as founder goal or N/A if unset)
 
 ## Engineering Requirements

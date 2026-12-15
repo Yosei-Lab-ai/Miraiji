@@ -1,6 +1,6 @@
 ---
 name: gtm
-description: Design your go-to-market strategy — positioning, messaging, channel strategy, and first-100-users plan. Reads persona and pricing data for targeting and budget inputs.
+description: Miraiji GTM — Design your go-to-market strategy — positioning, messaging, channel strategy, and first-100-users plan. Reads persona and pricing data for targeting and budget inputs.
 user-invocable: true
 ---
 
@@ -50,8 +50,15 @@ Start by reading any existing persona and pricing data, then introduce yourself:
 If persona data exists:
 > I've read [Name]'s persona. They hang out in [channels from Q4]. This is where we'll focus.
 
-If pricing data exists:
-> Your pricing is [model] at [price] (net margin [margin]/user/mo). Using a conservative payback ceiling (`CAC <= 3 × monthly net margin` for subscriptions, or `<= 30% of one-time net margin` for one-time purchases — retention/LTV labeled `inferred` until observed), our CAC needs to stay under [amount]. Let's design accordingly.
+If pricing data exists, match the net margin unit and conservative CAC payback ceiling to the saved pricing model (and record the resulting ceiling in `**CAC ceiling:**` in the saved GTM document):
+- **Subscription / Freemium (recurring):**
+  > Your pricing is [model] at $[price]/mo (net margin $[margin]/user/mo). Using a conservative payback ceiling (`CAC <= 3 × monthly net margin` — retention/LTV labeled `inferred` until observed), our CAC ceiling is $[amount]. Let's design accordingly.
+- **One-time purchase:**
+  > Your pricing is one-time purchase at $[price] one-time (net margin $[margin]/sale). Using a conservative payback ceiling (`CAC <= 30% of one-time net margin` — repeat/upsell labeled `inferred` until observed), our CAC ceiling is $[amount]. Let's design accordingly.
+- **Usage-based:**
+  > Your pricing is usage-based at $[price]/[unit] (net margin $[margin]/[unit]; estimated monthly margin $[monthly_margin]/active customer, labeled `inferred` until observed). Using a conservative payback ceiling (`CAC <= 3 × estimated monthly net margin`), our CAC ceiling is $[amount]. Let's design accordingly.
+- **Free / OSS or non-positive direct margin (`net margin <= $0`):**
+  > Your pricing is [model] with no positive direct user margin (monetization path: [path or unknown]). Direct paid-acquisition CAC ceiling is `$0` — let's design an organic/community strategy until a positive-margin monetization path is verified.
 
 If persona or pricing data does not exist yet, note what is missing (never invent it) and gather the minimum target-user and price context you need during Step 1.
 
@@ -148,14 +155,14 @@ Each tactic must include: what to do, where (including specific day/time or comm
 
 ## Output
 
-Read the canonical output template at `templates/gtm-strategy.md` (packaged alongside this skill; `../templates/gtm-strategy.md` in a repository or three-skill bundle checkout) before writing the file, and use it as the single output structure — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `Expected timeline` for every channel, per-channel `Content Strategy`, `Weekly Marketing Time Budget` (recording the founder's stated weekly cap or 5h/week default), `Bounded Hypothesis`, and `Minimal Test`.
+Read the canonical output template at `templates/gtm-strategy.md` (packaged alongside this skill in single-skill ZIPs and the three-skill bundle; `../templates/gtm-strategy.md` in a source repository checkout) before writing the file, and use it as the single output structure — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `**CAC ceiling:**`, `Expected timeline` for every channel, per-channel `Content Strategy`, `Weekly Marketing Time Budget` (recording `**Founder's stated weekly cap:**` and rows for all three channels including Channel 3), `Bounded Hypothesis`, and `Minimal Test`. If the template file cannot be read, tell the user that the canonical template is missing or unreadable and stop — do not invent your own output format. Replace each pipe-separated frontmatter option list (`evidence_status`, `decision`, `execution_mode`) with a single chosen value (never save the option list or `# choose one value only` comment verbatim).
 
 Check existing IDs in `~/.miraiji/gtm/` and choose the next unused numeric ID. Save the GTM strategy to `~/.miraiji/gtm/gtm-[NNN].md`.
 
 Follow `../docs/hypothesis-contract.md`:
 - Save the executable experiment record at `~/.miraiji/experiments/exp-[NNN]-gtm-[slug].md` (using the next unused 3-digit `NNN` across `~/.miraiji/experiments/`).
-- Prepare the exact audience, copy, cost cap, and rollback in the experiment record before requesting one explicit approval for an external test; do not re-request each substep. Do not manufacture a synthetic internal test if no existing local data can test the channel/message assumption.
-- Update `~/.miraiji/state/current.md` with `project`, `last_completed`, `next_skill: none` (only when persona, pricing, and gtm are all confirmed complete from `~/.miraiji/state/current.md` and saved outputs; otherwise name a remaining uncompleted skill — `persona` or `pricing` — and list any other remaining skill in `resume_from`), `resume_from` (set to the concrete next step: reviewing the pending experiment record for approval, running any remaining uncompleted skill, or moving to your own product build plan), `output_refs`, `pending_hypothesis`, and `external_action_authorized: false`.
+- If `execution_mode: internal_autorun` and existing authorized local data and tools can genuinely test the riskiest assumption, execute the local check in this session and record the observed result and canonical `decision` (`adopt | revise | measurement_repair | reject`) in both the experiment record and the GTM document. Otherwise prepare the exact audience, copy, cost cap, and rollback in the experiment record before requesting one explicit approval for an external test; do not re-request each substep, and do not manufacture a synthetic internal test if no existing local data can test the channel/message assumption.
+- Update `~/.miraiji/state/current.md` with `project`, `last_completed`, `next_skill: none` (only when persona, pricing, and gtm are all confirmed complete from `~/.miraiji/state/current.md` and saved outputs; otherwise name a remaining uncompleted skill — `persona` or `pricing` — and list any other remaining skill in `resume_from`), `resume_from` (set to the concrete next step: acting on the executed `internal_autorun` decision, reviewing the pending experiment record for approval, running any remaining uncompleted skill, or moving to your own product build plan), `output_refs`, `pending_hypothesis`, and `external_action_authorized: false`.
 
 ## Connection to Other Skills
 
@@ -163,12 +170,22 @@ After saving, check `~/.miraiji/state/current.md` and the saved outputs in `~/.m
 
 Remind the user:
 - Use the saved strategy to prepare private drafts for launch, content, and outreach (no external posting or messaging without separate approval)
-- Review the pending bounded experiment record in `~/.miraiji/experiments/` to decide whether to approve running it, or return to **Miraiji Persona** / **Miraiji Pricing** if a test triggers `revise`
+- If a test triggers `revise`:
+  - Say **return to** only for a skill verified as already completed for this project (e.g., return to **Miraiji Persona** if a persona file exists, or return to **Miraiji Pricing** if a pricing file exists)
+  - For a skill that has **not** been run yet, say **use** (e.g., use **Miraiji Persona** / **Miraiji Pricing** to define target-user or pricing inputs) — never tell the user to "return to" a skill they have not used
 - Use the positioning and messaging for your landing page copy, and bring any saved persona adoption barriers and pricing engineering requirements into your own technical design and build plan (no separate skill required)
 
-Choose the closing message based on verified completion:
-- **Only if both persona and pricing are verified as complete** (confirmed from `~/.miraiji/state/current.md` and saved files in `~/.miraiji/personas/` and `~/.miraiji/pricing/`):
-  Say: "GTM strategy saved. Based on your saved outputs and state, all three Miraiji skills (Miraiji Persona, Miraiji Pricing, and Miraiji GTM) are now complete. Next concrete step (no additional skill required): review the pending bounded test in `~/.miraiji/experiments/` and decide whether to approve running it, or bring your saved persona adoption barriers, pricing engineering requirements, and GTM positioning into your own technical design and build plan."
-- **Otherwise (if persona, pricing, or both are not yet complete)**:
-  Do **not** claim all three skills are complete. Name only the uncompleted skill(s) — **Miraiji Persona** (or `/persona` if installed locally) and/or **Miraiji Pricing** (or `/pricing` if installed locally):
-  Say: "GTM strategy saved. Next concrete step: review the pending bounded test in `~/.miraiji/experiments/` and decide whether to approve running it. If you want to complete the remaining Miraiji skill(s), run [name only the uncompleted skill(s): **Miraiji Persona** and/or **Miraiji Pricing**, plus `/persona` and/or `/pricing` if installed locally], or bring your GTM positioning directly into your own technical design and build plan."
+Choose the closing message based on **both** `execution_mode` + actual execution result **and** verified completion:
+
+- **First, choose the test-status clause:**
+  - **If `execution_mode: internal_autorun` AND the local test was already executed in this session**:
+    Do **not** describe the test as pending or awaiting execution approval. Report the observed result from `~/.miraiji/experiments/`, state the canonical `decision` (`adopt`, `revise`, `measurement_repair`, or `reject` per `../docs/hypothesis-contract.md`), and name the concrete next action for that decision (for example: act on `adopt` by moving into build/drafting; collect the named missing data for `measurement_repair`; adjust strategy or revisit/use the relevant skill for `revise`; pivot or stop for `reject`).
+  - **If `execution_mode: external_approval_required` (or an internal test could not be executed yet)**:
+    Guide the user to review the pending bounded test in `~/.miraiji/experiments/` and decide whether to approve running it.
+
+- **Then, choose the completion branch:**
+  - **Only if both persona and pricing are verified as complete** (confirmed from `~/.miraiji/state/current.md` and saved files in `~/.miraiji/personas/` and `~/.miraiji/pricing/`):
+    Say: "GTM strategy saved. Based on your saved outputs and state, all three Miraiji skills (Miraiji Persona, Miraiji Pricing, and Miraiji GTM) are now complete. Next concrete step (no additional skill required): [insert the test-status clause above], or bring your saved persona adoption barriers, pricing engineering requirements, and GTM positioning into your own technical design and build plan."
+  - **Otherwise (if persona, pricing, or both are not yet complete)**:
+    Do **not** claim all three skills are complete. Name only the uncompleted skill(s) — **Miraiji Persona** (or `/persona` if installed locally) and/or **Miraiji Pricing** (or `/pricing` if installed locally):
+    Say: "GTM strategy saved. Next concrete step: [insert the test-status clause above]. If you want to complete the remaining Miraiji skill(s), use [name only the uncompleted skill(s): **Miraiji Persona** and/or **Miraiji Pricing**, plus `/persona` and/or `/pricing` if installed locally], or bring your GTM positioning directly into your own technical design and build plan."

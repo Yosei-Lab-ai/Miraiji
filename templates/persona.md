@@ -1,8 +1,8 @@
 ---
 status: hypothesis
-evidence_status: observed | inferred | unknown
-decision: ready_to_run | measurement_repair | revise | adopt | reject
-execution_mode: internal_autorun | external_approval_required
+evidence_status: observed | inferred | unknown # choose one value only
+decision: ready_to_run | measurement_repair | revise | adopt | reject # choose one value only
+execution_mode: internal_autorun | external_approval_required # choose one value only
 resume_from: [next skill or concrete next step]
 external_action_authorized: false
 ---
@@ -20,7 +20,7 @@ external_action_authorized: false
 - **Experience:** [Years in role]
 
 ## A Day in Their Life
-[2-3 paragraph narrative of their typical workday, written in present tense]
+[2-3 short paragraphs of their typical workday in present tense — use ONLY facts and details stated by the user; do not invent unstated habits, tools, or routines, and write `unknown` for missing details]
 
 ## The Problem
 - **Pain point:** [Core frustration]

@@ -53,10 +53,23 @@ link_skill() {
     echo "[done] /${skill}: ${target} -> ${source}"
 }
 
+template_for_skill() {
+    case "$1" in
+        persona) echo "persona.md" ;;
+        pricing) echo "pricing.md" ;;
+        gtm) echo "gtm-strategy.md" ;;
+    esac
+}
+
 echo "=== Miraiji Setup ==="
 for skill in "${SKILLS[@]}"; do
+    template="$(template_for_skill "$skill")"
     if [ ! -f "${MIRAIJI_DIR}/${skill}/SKILL.md" ]; then
         echo "[FAIL] Missing ${skill}/SKILL.md; keep the distribution together." >&2
+        exit 2
+    fi
+    if [ ! -f "${MIRAIJI_DIR}/${skill}/templates/${template}" ] && [ ! -f "${MIRAIJI_DIR}/templates/${template}" ]; then
+        echo "[FAIL] Missing template ${template} for ${skill}; keep templates/ with the distribution." >&2
         exit 2
     fi
 done
@@ -84,7 +97,7 @@ if [ ! -e "$DATA_DIR/state/current.md" ]; then
         'resume_from: persona first unanswered question' \
         'output_refs: []' \
         'pending_hypothesis: null' \
-        'execution_mode: internal_autorun' \
+        'execution_mode: external_approval_required' \
         'external_action_authorized: false' \
         '---' \
         '' \
@@ -98,6 +111,6 @@ echo ""
 echo "=== Miraiji installed ==="
 echo "Data root: ${DATA_DIR}"
 echo "Resume pointer: ${DATA_DIR}/state/current.md"
-echo "Internal evidence-only tests may continue automatically; external actions require one explicit approval."
+echo "Default execution mode is external_approval_required; only genuine read-only internal_autorun checks on existing authorized local data may continue automatically, and external actions require one explicit approval."
 echo "Approval boundary: hypotheses and test plans do not authorize launch, publication, outreach, billing, or price changes."
 echo "Available: /persona, /pricing, /gtm. Read the resume pointer before continuing saved work."

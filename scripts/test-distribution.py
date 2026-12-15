@@ -9,10 +9,13 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import zipfile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ('persona', 'pricing', 'gtm')
+SKILL_TITLES = {'persona': 'Persona', 'pricing': 'Pricing', 'gtm': 'GTM'}
 TEMPLATES = ('persona.md', 'pricing.md', 'gtm-strategy.md')
 
 
@@ -46,13 +49,15 @@ def snapshot(root):
 
 
 def validate_skill(text, name, archive, template=None):
-    check(re.match(r'---\r?\nname: ' + name + r'\r?\ndescription: .+\r?\nuser-invocable: true', text), f'{name}: frontmatter')
+    expected_prefix = f'Miraiji {SKILL_TITLES[name]} — '
+    check(re.match(r'---\r?\nname: ' + name + r'\r?\ndescription: ' + re.escape(expected_prefix) + r'.+\r?\nuser-invocable: true', text), f'{name}: frontmatter')
     check('references/hypothesis-contract.md' in text, f'{name}: packaged reference')
     check('../docs/' not in text, f'{name}: repository-only reference')
     check('references/hypothesis-contract.md' in archive, f'{name}: missing shared document')
     if template is not None:
         check(f'templates/{template}' in text, f'{name}: missing canonical template reference')
         check(f'templates/{template}' in archive, f'{name}: missing packaged template')
+    check('do not invent your own output format' in text, f'{name}: missing unreadable-template guardrail')
     check('## Output Template' not in text, f'{name}: duplicate inline template remains')
     check('engineering planning' not in text.lower(), f'{name}: undefined engineering planning handoff')
     check('## Resume before asking questions' in text and 'Before introducing yourself' in text, f'{name}: early resume')
@@ -76,27 +81,44 @@ def main():
     archives = builder.build(work / 'zips')
     expected_bundle = {'README.md','LICENSE','VERSION','setup','docs/hypothesis-contract.md'}
     for skill, template in zip(SKILLS, TEMPLATES):
-        expected_bundle.update({f'{skill}/SKILL.md',f'{skill}/references/hypothesis-contract.md',f'templates/{template}'})
+        expected_bundle.update({
+            f'{skill}/SKILL.md',
+            f'{skill}/references/hypothesis-contract.md',
+            f'{skill}/templates/{template}',
+            f'templates/{template}',
+        })
         with zipfile.ZipFile(work / 'zips' / f'miraiji-{skill}.zip') as archive:
             expected = {'SKILL.md','README.md','LICENSE','VERSION','references/hypothesis-contract.md',f'templates/{template}'}
             check(set(archive.namelist()) == expected, f'{skill}: submission allowlist')
             validate_skill(archive.read('SKILL.md').decode('utf-8'), skill, archive.namelist(), template=template)
+            readme = archive.read('README.md').decode('utf-8')
+            check('references/' in readme and 'templates/' in readme, f'{skill}: README mentions references/ and templates/')
             check(archive.read('LICENSE') == (ROOT/'LICENSE').read_bytes(), f'{skill}: MIT notice')
             check(archive.read('references/hypothesis-contract.md') == (ROOT/'docs/hypothesis-contract.md').read_bytes(), f'{skill}: complete common contract')
+            check(archive.read(f'templates/{template}') == (ROOT/'templates'/template).read_bytes(), f'{skill}: complete canonical template')
     distribution = work / 'extracted'
     with zipfile.ZipFile(work / 'zips/miraiji-phase1.zip') as archive:
         check(set(archive.namelist()) == expected_bundle, 'bundle allowlist')
         archive.extractall(distribution)
     check((distribution/'LICENSE').read_bytes() == (ROOT/'LICENSE').read_bytes(), 'bundle MIT rights')
+    bundle_readme = (distribution/'README.md').read_text(encoding='utf-8')
+    check('references/' in bundle_readme and 'templates/' in bundle_readme, 'bundle README mentions references/ and templates/')
     fresh = work/'fresh-home'
     install(args.bash, distribution, fresh, work/'fresh.log')
     installed = fresh/'.claude/skills'
     check(set(p.name for p in installed.iterdir()) == set(SKILLS), 'only three commands installed')
-    for skill in SKILLS:
+    for skill, template in zip(SKILLS, TEMPLATES):
         text = (installed/skill/'SKILL.md').read_text(encoding='utf-8')
-        validate_skill(text, skill, ('references/hypothesis-contract.md',))
+        installed_files = ('references/hypothesis-contract.md', f'templates/{template}')
+        validate_skill(text, skill, installed_files, template=template)
         check((installed/skill/'references/hypothesis-contract.md').is_file(), f'{skill}: installed contract')
-    check('resume_from:' in (fresh/'.miraiji/state/current.md').read_text(), 'fresh resume pointer')
+        check((installed/skill/'templates'/template).is_file(), f'{skill}: installed template')
+        check((installed/skill/'templates'/template).read_bytes() == (ROOT/'templates'/template).read_bytes(), f'{skill}: installed template matches canonical source')
+    fresh_state = (fresh/'.miraiji/state/current.md').read_text(encoding='utf-8')
+    check('resume_from:' in fresh_state, 'fresh resume pointer')
+    check('execution_mode: external_approval_required' in fresh_state, 'fresh state default execution_mode')
+    check('external_action_authorized: false' in fresh_state, 'fresh state external_action_authorized')
+    check('execution_mode: internal_autorun' not in fresh_state, 'fresh state must not default to internal_autorun')
     legacy = work/'legacy-home'
     old = legacy/'.bizstack'
     (old/'personas').mkdir(parents=True)
@@ -126,9 +148,13 @@ def main():
     install(args.bash, distribution, collision, work/'collision.log', expected=2)
     check(sentinel.read_text() == 'existing independent installation', 'collision preserved')
     result = {'zip_format':'PASS','allowlist_and_mit':'PASS','installed_skills_and_references':'PASS',
+              'installed_templates':'PASS',
               'first_install':'PASS','legacy_migration':'PASS','repeat_and_both_roots_preserved':'PASS',
               'collision_protection':'PASS','resume_state_readable_and_instructions':'PASS',
               'actual_agent_conversation':'NOT RUN; these are filesystem and instruction checks',
+              'runtime':{'python_version':sys.version.split()[0],
+                         'zlib_version':zlib.ZLIB_VERSION,
+                         'zlib_runtime_version':getattr(zlib, 'ZLIB_RUNTIME_VERSION', zlib.ZLIB_VERSION)},
               'artifacts':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in archives}}
     (work/'results.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(result,indent=2))
