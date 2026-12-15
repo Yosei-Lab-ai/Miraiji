@@ -7,6 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = {'persona': 'persona.md', 'pricing': 'pricing.md', 'gtm': 'gtm-strategy.md'}
+SKILL_TITLES = {'persona': 'Persona', 'pricing': 'Pricing', 'gtm': 'GTM'}
 
 
 def read(path):
@@ -48,7 +49,8 @@ def build(output_dir):
             'LICENSE': read('LICENSE'),
             'VERSION': read('VERSION'),
         }
-        entries['README.md'] = f'''# Miraiji /{skill}
+        title = SKILL_TITLES[skill]
+        entries['README.md'] = f'''# Miraiji {title}
 
 This self-contained skill is part of Miraiji's implemented three-skill edition.
 It has the same functionality and MIT rights as the free source at
@@ -56,8 +58,10 @@ https://github.com/Yosei-Lab-ai/Miraiji . No model subscription, API credits,
 paid support, future skills or business outcomes are included or guaranteed.
 Agent/model provider access, costs and data handling still apply.
 
-For an authorized local copy, keep SKILL.md and references/ together in
-~/.claude/skills/{skill}/ . Preserve any existing installation and saved files.
+Invoke this skill by name (ask your agent to load **Miraiji {title}**) or via
+`/{skill}` if installed as a local slash command. For an authorized local copy,
+keep SKILL.md, references/ and templates/ together in ~/.claude/skills/{skill}/ .
+Preserve any existing installation and saved files.
 For Agensi delivery, follow Agensi's agent-connection instructions.
 The three-skill local bundle includes a Bash installer for first install,
 non-destructive legacy migration and repeat installation.

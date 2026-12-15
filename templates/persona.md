@@ -1,11 +1,16 @@
+---
+status: hypothesis
+evidence_status: observed | inferred | unknown
+decision: ready_to_run | measurement_repair | revise | adopt | reject
+execution_mode: internal_autorun | external_approval_required
+resume_from: [next skill or concrete next step]
+external_action_authorized: false
+---
+
 # Persona: [Name]
 
 **Created:** [date]
 **Product:** [product name]
-**Status:** Hypothesis
-**Evidence status:** [Observed | Inferred | Unknown]
-**Execution mode:** [internal_autorun | external_approval_required]
-**External action authorized:** No
 
 ## Profile
 - **Name:** [Realistic first name]
@@ -45,20 +50,22 @@
 ## Bounded Hypothesis
 - **Specific situation:** [Who, context, and trigger]
 - **Problem hypothesis:** [Current cost/friction and workaround]
-- **Promise under test:** [Bounded change]
-- **Proof status:** [Evidence and sources]
+- **Promise under test:** [Bounded change, not a guaranteed outcome]
+- **Proof status:** [Observed | inferred | unknown per item, with sources]
 - **Contradicting evidence:** [What does not fit]
 - **Riskiest assumption:** [One falsifiable assumption]
 
 ## Minimal Test
-- **Method:** [Smallest test]
-- **Experiment record:** [~/.miraiji/experiments/{id}.md]
+- **Method:** [Smallest test that can falsify the riskiest assumption]
+- **Execution mode:** [internal_autorun | external_approval_required]
+- **Experiment record:** [~/.miraiji/experiments/exp-[NNN]-persona-[slug].md]
 - **Audience and sample:** [Exact target and sample size]
 - **Timebox:** [Maximum duration]
 - **Budget cap:** [Approved cap or zero]
-- **Pass:** [Threshold]
-- **Fail:** [Threshold]
+- **Pass:** [Numeric or directly observable threshold]
+- **Fail:** [Numeric or directly observable threshold]
 - **Inconclusive:** [Missing-data condition]
-- **Inconclusive next action:** [measurement_repair step or revised test]
+- **Inconclusive next action:** [Concrete measurement_repair step or revised test]
 - **Stop condition:** [When to stop]
-- **Next decision:** [Execute internal | Request external approval | Adopt | Revise | Reject | Repair measurement]
+- **Decision:** [ready_to_run | measurement_repair | revise | adopt | reject]
+- **External action authorized:** false
