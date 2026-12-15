@@ -1,12 +1,17 @@
+---
+status: hypothesis
+evidence_status: observed | inferred | unknown
+decision: ready_to_run | measurement_repair | revise | adopt | reject
+execution_mode: internal_autorun | external_approval_required
+resume_from: [concrete next step, pending experiment review, or build-plan handoff]
+external_action_authorized: false
+---
+
 # GTM Strategy: [Product Name]
 
 **Created:** [date]
 **Persona:** [Link to persona file if exists]
 **Pricing:** [Link to pricing file if exists]
-**Status:** Hypothesis
-**Evidence status:** [Observed | Inferred | Unknown]
-**Execution mode:** [internal_autorun | external_approval_required]
-**External action authorized:** No
 
 ## Positioning
 For **[target]** who **[need]**, **[product]** is a **[category]** that **[benefit]**.
@@ -30,13 +35,41 @@ Unlike **[alternative]**, we **[differentiator]**.
 - **Content type:** [What to post]
 - **Frequency:** [Cadence]
 - **First action this week:** [Specific task]
+- **Expected timeline:** [When to expect first measurable results]
 - **Success metric:** [What to measure]
 
 ### Channel 2: [Name] — SECONDARY
-[Same structure]
+- **Why:** [Connection to persona]
+- **Content type:** [What to post]
+- **Frequency:** [Cadence]
+- **First action this week:** [Specific task]
+- **Expected timeline:** [When to expect first measurable results]
+- **Success metric:** [What to measure]
 
 ### Channel 3: [Name] — TERTIARY
-[Same structure]
+- **Why:** [Connection to persona]
+- **Content type:** [What to post]
+- **Frequency:** [Cadence]
+- **First action this week:** [Specific task]
+- **Expected timeline:** [When to expect first measurable results]
+- **Success metric:** [What to measure]
+
+## Content Strategy
+
+### Channel 1: [Name]
+- **Resonant formats:** [Tutorials, demos, behind-the-scenes, comparisons]
+- **Cadence:** [Specific realistic cadence]
+- **Repurposing plan:** [How core pieces adapt to or from other channels]
+
+### Channel 2: [Name]
+- **Resonant formats:** [Tutorials, demos, behind-the-scenes, comparisons]
+- **Cadence:** [Specific realistic cadence]
+- **Repurposing plan:** [How core pieces adapt to or from other channels]
+
+### Channel 3: [Name]
+- **Resonant formats:** [Tutorials, demos, behind-the-scenes, comparisons]
+- **Cadence:** [Specific realistic cadence]
+- **Repurposing plan:** [How core pieces adapt to or from other channels]
 
 ## Launch Plan
 | Timeline | Action | Channel |
@@ -74,22 +107,27 @@ Unlike **[alternative]**, we **[differentiator]**.
 | DMs/outreach | [X]h |
 | **Total** | **[X]h** |
 
+*Must stay within the founder's available marketing hours (and never above 5 hours/week).*
+
 ## Bounded Hypothesis
 - **Specific situation:** [Target user, context, and discovery moment]
 - **Problem hypothesis:** [Why the current discovery route fails]
 - **Promise under test:** [Bounded reason to engage]
-- **Proof status:** [Evidence and sources]
+- **Proof status:** [Observed | inferred | unknown per item, with sources]
+- **Contradicting evidence:** [What does not fit]
 - **Riskiest assumption:** [One falsifiable channel/message assumption]
 
 ## Minimal Test
 - **Method:** [Smallest test]
-- **Experiment record:** [~/.miraiji/experiments/{id}.md]
+- **Execution mode:** [internal_autorun | external_approval_required]
+- **Experiment record:** [~/.miraiji/experiments/exp-[NNN]-gtm-[slug].md]
 - **Audience and sample:** [Exact target and sample size]
 - **Timebox:** [Maximum duration]
 - **Budget cap:** [Approved cap or zero]
-- **Pass:** [Threshold]
-- **Fail:** [Threshold]
+- **Pass:** [Numeric or directly observable threshold]
+- **Fail:** [Numeric or directly observable threshold]
 - **Inconclusive:** [Missing-data condition]
-- **Inconclusive next action:** [measurement_repair step or revised test]
+- **Inconclusive next action:** [Concrete measurement_repair step or revised test]
 - **Stop condition:** [When to stop]
-- **Next decision:** [Execute internal | Request external approval | Adopt | Revise | Reject | Repair measurement]
+- **Decision:** [ready_to_run | measurement_repair | revise | adopt | reject]
+- **External action authorized:** false

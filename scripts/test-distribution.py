@@ -45,11 +45,16 @@ def snapshot(root):
             for p in root.rglob('*') if p.is_file()}
 
 
-def validate_skill(text, name, archive):
+def validate_skill(text, name, archive, template=None):
     check(re.match(r'---\r?\nname: ' + name + r'\r?\ndescription: .+\r?\nuser-invocable: true', text), f'{name}: frontmatter')
     check('references/hypothesis-contract.md' in text, f'{name}: packaged reference')
     check('../docs/' not in text, f'{name}: repository-only reference')
     check('references/hypothesis-contract.md' in archive, f'{name}: missing shared document')
+    if template is not None:
+        check(f'templates/{template}' in text, f'{name}: missing canonical template reference')
+        check(f'templates/{template}' in archive, f'{name}: missing packaged template')
+    check('## Output Template' not in text, f'{name}: duplicate inline template remains')
+    check('engineering planning' not in text.lower(), f'{name}: undefined engineering planning handoff')
     check('## Resume before asking questions' in text and 'Before introducing yourself' in text, f'{name}: early resume')
     check('resume_from' in text and 'output_refs' in text and 'existing answers' in text, f'{name}: resume pointer')
     check('next unused' in text and 'Preserve existing files' in text, f'{name}: save safety')
@@ -75,7 +80,7 @@ def main():
         with zipfile.ZipFile(work / 'zips' / f'miraiji-{skill}.zip') as archive:
             expected = {'SKILL.md','README.md','LICENSE','VERSION','references/hypothesis-contract.md',f'templates/{template}'}
             check(set(archive.namelist()) == expected, f'{skill}: submission allowlist')
-            validate_skill(archive.read('SKILL.md').decode('utf-8'), skill, archive.namelist())
+            validate_skill(archive.read('SKILL.md').decode('utf-8'), skill, archive.namelist(), template=template)
             check(archive.read('LICENSE') == (ROOT/'LICENSE').read_bytes(), f'{skill}: MIT notice')
             check(archive.read('references/hypothesis-contract.md') == (ROOT/'docs/hypothesis-contract.md').read_bytes(), f'{skill}: complete common contract')
     distribution = work / 'extracted'

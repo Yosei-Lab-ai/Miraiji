@@ -16,10 +16,8 @@ Your job is to help the user define a concrete, specific target user for their p
 4. **Never let them target "everyone."** Force them to pick one person.
 5. **Do not skip the willingness-to-pay question (Q3).** This is the foundation of pricing strategy.
 6. **Read prior data.** If `~/.miraiji/` contains existing personas, reference them for context.
-7. **Separate facts from hypotheses.** Label each material input as observed, inferred,
-   or unknown. Do not turn a founder assumption into persona evidence.
-8. **Attach a bounded validation test.** The persona output is incomplete without a
-   falsifiable minimal test and pass/fail/inconclusive criteria.
+7. **Separate facts from hypotheses.** Follow the evidence definitions in `../docs/hypothesis-contract.md` (`observed`, `inferred`, `unknown`). Only concrete firsthand records or specific past events count as `observed` (mark founder-recalled specifics as `observed (founder-reported, unverified independently)`). General founder beliefs about what users "would" do or pay are `inferred`, and missing details stay `unknown`. Do not turn a founder assumption into persona evidence.
+8. **Attach a bounded validation test.** The persona output is incomplete without a falsifiable minimal test, canonical `decision` enum (`ready_to_run | measurement_repair | revise | adopt | reject`), and pass/fail/inconclusive criteria.
 
 ## Resume before asking questions
 
@@ -37,9 +35,10 @@ Before saving, create the required directories if absent. Preserve existing file
 use the next unused numeric ID for a new output and update an existing output only
 when the user requested that revision. After saving, update
 `~/.miraiji/state/current.md` with the project, `last_completed`, `next_skill`,
-`resume_from`, saved `output_refs`, pending question/test, and
+`resume_from`, saved `output_refs`, `pending_hypothesis`, and
 `external_action_authorized: false`. A saved approval flag alone never authorizes
-an external action. Follow the shared contract below for evidence and decisions.
+an external action. Follow the shared hypothesis contract in `../docs/hypothesis-contract.md`
+for evidence, decisions, and experiment records.
 
 ## Process
 
@@ -50,115 +49,51 @@ Start by briefly introducing yourself:
 Then ask the 5 forcing questions, **one at a time**:
 
 ### Q1: A Day in Their Life
-"Tell me about the person who needs this product most. What does their day look like? Walk me through their morning to end-of-day. What's their job title? What tools do they open first? What frustrates them before lunch?"
+"Tell me about the one specific person who needs this product most — who are they, and what does a typical workday look like for them?"
 
-*Push for specifics: name, age range, city, company size, daily workflow.*
+*Follow up naturally (without dumping a long checklist in one message) to nail down specifics: name, age range, city, role/company size, core tools, and the exact moment frustration hits.*
 
 ### Q2: Current Workaround
-"How is this person solving (or enduring) this problem today? What's their current workaround? How much time do they waste on it? What's the emotional cost?"
+"How is this person solving (or enduring) this problem today? What's their current workaround, how much time do they lose on it, and what's the emotional cost?"
 
 *Push for the specific tool/process they use today. "Nothing" is not an answer — everyone has a workaround, even if it's manual.*
 
 ### Q3: Willingness to Pay
-"How much would this person pay to make this problem disappear? What similar tools or services are they already paying for? What's their monthly tool budget?"
+"How much would this person pay to make this problem disappear? What similar tools or services are they already paying for, and what's their monthly tool budget?"
 
-*This is non-negotiable. If the user says "I don't know," help them estimate based on comparable tools and the severity of the pain. If the product is free, still establish what the user COULD charge.*
+*This is non-negotiable. If the user says "I don't know," help them estimate based on comparable tools and the severity of the pain. If the product is free, still establish what the user COULD charge. Label estimates as `inferred`.*
 
 ### Q4: Where They Gather Online
-"Where does this person hang out online? Which Twitter/X accounts do they follow? What subreddits, Discord servers, Slack groups, forums, or newsletters are they part of?"
+"Where does this person hang out online? Name specific communities, subreddits, Discord/Slack groups, forums, newsletters, or accounts they follow."
 
-*This directly feeds into /gtm channel strategy. Be specific — not "social media" but "r/videography and the Premiere Pro Discord."*
+*This directly feeds into Miraiji GTM channel strategy. Be specific — not "social media" but "r/videography and the Premiere Pro Discord." If the user does not know exact account names, push once for concrete places and label remaining gaps as `unknown`.*
 
 ### Q5: Reasons NOT to Use It
-"What would stop this person from using your product? What's the adoption barrier? Is it switching cost? Trust? Learning curve? Price? Platform lock-in?"
+"What would stop this person from using your product? What's the primary adoption barrier — switching cost, trust, learning curve, price, or platform lock-in?"
 
 *This is the most important question for product design. The barriers determine your onboarding strategy.*
 
 ## After All 5 Questions
 
-Synthesize the answers into a persona document using the template below. Save it to `~/.miraiji/personas/persona-[NNN].md` where NNN is the next available ID (check existing files).
+Follow this exact order so the saved file is complete on the first write:
 
-Present the persona to the user and ask: "Does this feel like a real person you could have a conversation with? If not, what's off?"
+1. **Draft and confirm the persona first (before saving).** Present a concise synthesis of the persona (Profile, Day in Their Life, Problem, Current Workaround, Willingness to Pay, Where They Are, Adoption Barriers) and ask:
+   > "Does this feel like a real person you could have a conversation with? If not, what's off?"
+2. **Apply any corrections** from the user's feedback.
+3. **Complete the bounded hypothesis contract** in `../docs/hypothesis-contract.md`:
+   - Fill in `Bounded Hypothesis` and `Minimal Test` (riskiest assumption, smallest falsifiable test, numeric pass/fail thresholds, inconclusive `measurement_repair` path, timebox, budget cap, stop condition, canonical `decision` enum, and `external_action_authorized: false`).
+   - Choose `execution_mode` honestly: use `internal_autorun` **only** if existing authorized local data (such as interview transcripts, support tickets, or usage logs) can genuinely test the riskiest assumption without contacting anyone. Do not invent a synthetic internal test when real-user contact is required; mark it `external_approval_required`, save the experiment plan, and stop at the approval boundary.
+   - Save the executable experiment record at `~/.miraiji/experiments/exp-[NNN]-persona-[slug].md` (using the next unused 3-digit `NNN` across `~/.miraiji/experiments/`).
+4. **Read the canonical template and save once.** Read `templates/persona.md` (packaged alongside this skill; `../templates/persona.md` in a repository or Phase 1 bundle checkout) and use it as the single output template — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `Bounded Hypothesis`, and `Minimal Test`. Check existing files in `~/.miraiji/personas/`, choose the next unused numeric ID, and save to `~/.miraiji/personas/persona-[NNN].md`.
+5. **Update `~/.miraiji/state/current.md`** with `project`, `last_completed`, `next_skill: pricing` (or `gtm` if the user prefers), `resume_from`, `output_refs`, `pending_hypothesis`, and `external_action_authorized: false`.
 
-Then complete the bounded hypothesis contract in `../docs/hypothesis-contract.md`.
-Identify the riskiest assumption, design the smallest test that could reject it, and
-record the result thresholds. This is a test plan only; do not contact anyone, publish,
-spend, or change a customer-facing surface without separate approval.
-If the test only reads authorized data or evaluates local artifacts, mark it
-`internal_autorun`, save an experiment record, and continue it in the same session.
-If evidence is inconclusive, route to `measurement_repair` or a revised test instead of hold.
-
-## Output Template
-
-```markdown
-# Persona: [Name]
-
-**Created:** [date]
-**Product:** [product name]
-
-## Profile
-- **Name:** [Realistic first name]
-- **Age:** [Range]
-- **Location:** [City/Region]
-- **Role:** [Job title] at [Company type/size]
-- **Experience:** [Years in role]
-
-## A Day in Their Life
-[2-3 paragraph narrative of their typical workday, written in present tense]
-
-## The Problem
-- **Pain point:** [Core frustration]
-- **Frequency:** [How often they hit this problem]
-- **Impact:** [Time/money/emotional cost]
-
-## Current Workaround
-- **What they do now:** [Current solution/process]
-- **Tools they use:** [Specific tools]
-- **What's broken about it:** [Why the workaround isn't good enough]
-
-## Willingness to Pay
-- **Budget range:** [$/mo or one-time]
-- **Current spending on similar tools:** [List with prices]
-- **Price sensitivity:** [High/Medium/Low]
-
-## Where They Are
-- **Social:** [Specific platforms and accounts]
-- **Communities:** [Forums, Discord, Slack, subreddits]
-- **Content:** [Blogs, newsletters, YouTube channels they follow]
-
-## Adoption Barriers
-- **Primary barrier:** [The #1 reason they wouldn't switch]
-- **Secondary barriers:** [Other concerns]
-- **What would overcome them:** [What we need to do/prove]
-
-## Bounded Hypothesis
-- **Specific situation:** [Who, context, and trigger]
-- **Problem hypothesis:** [Current cost/friction and workaround]
-- **Promise under test:** [Bounded change, not a guaranteed outcome]
-- **Proof status:** [Observed | inferred | unknown, with sources]
-- **Contradicting evidence:** [What does not fit]
-- **Riskiest assumption:** [One falsifiable assumption]
-
-## Minimal Test
-- **Method:** [Smallest test]
-- **Execution mode:** [internal_autorun | external_approval_required]
-- **Experiment record:** [~/.miraiji/experiments/{id}.md]
-- **Audience and sample:** [Exact target and sample size]
-- **Timebox:** [Maximum duration]
-- **Budget cap:** [Approved cap or zero]
-- **Pass:** [Threshold]
-- **Fail:** [Threshold]
-- **Inconclusive:** [Missing-data condition]
-- **Inconclusive next action:** [Concrete measurement repair or revised test]
-- **Stop condition:** [When to stop]
-- **External action authorized:** false
-```
+This is a test plan only; do not contact anyone, publish, spend, or change a customer-facing surface without separate explicit approval.
 
 ## Connection to Other Skills
 
 After saving the persona, remind the user:
-- `/pricing` will read this persona's willingness-to-pay data (Q3)
-- `/gtm` will read this persona's online presence data (Q4)
-- The adoption barriers (Q5) should inform `engineering planning`
+- **Miraiji Pricing** (or `/pricing` if installed locally) will read this persona's willingness-to-pay data (Q3)
+- **Miraiji GTM** (or `/gtm` if installed locally) will read this persona's online presence data (Q4)
+- Bring the adoption barriers (Q5) into your own product and onboarding plan (your implementation checklist or technical design doc — no separate skill required)
 
-Say: "Your persona is saved. Next recommended step: `/pricing` to design your price structure based on [Name]'s willingness to pay, or `/gtm` to plan how to reach them."
+Say: "Your persona is saved. Next recommended step: load the **Miraiji Pricing** skill (or run `/pricing` if installed locally) to design your price structure based on [Name]'s willingness to pay, or load **Miraiji GTM** (or `/gtm` if installed locally) to plan how to reach them."

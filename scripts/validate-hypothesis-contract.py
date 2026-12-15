@@ -32,13 +32,60 @@ def main() -> int:
         "external_approval_required",
         "measurement_repair",
         "Experiment record",
+        "exp-[NNN]-[skill]-[slug].md",
+        "next_skill: [persona | pricing | gtm | none]",
+        "Evidence status definitions",
         "external_action_authorized: false",
     ]
     errors += require("docs/hypothesis-contract.md", contract_fields)
-    for skill in ("persona", "pricing", "gtm"):
-        errors += require(f"{skill}/SKILL.md", ["hypothesis-contract.md", "## Bounded Hypothesis", "## Minimal Test", "internal_autorun", "measurement_repair", "External action authorized:** false", "## Resume before asking questions", "read", "output_refs", "resume_from"])
+    skill_templates = {
+        "persona": "persona.md",
+        "pricing": "pricing.md",
+        "gtm": "gtm-strategy.md",
+    }
+    for skill, template in skill_templates.items():
+        errors += require(
+            f"{skill}/SKILL.md",
+            [
+                "hypothesis-contract.md",
+                f"templates/{template}",
+                "Bounded Hypothesis",
+                "Minimal Test",
+                "internal_autorun",
+                "measurement_repair",
+                "external_action_authorized: false",
+                "## Resume before asking questions",
+                "read",
+                "output_refs",
+                "resume_from",
+                f"exp-[NNN]-{skill}-[slug].md",
+            ],
+        )
+    errors += require("gtm/SKILL.md", ["next_skill: none"])
     for template in ("persona.md", "pricing.md", "gtm-strategy.md"):
-        errors += require(f"templates/{template}", ["## Bounded Hypothesis", "## Minimal Test", "**Execution mode:**", "**Experiment record:**", "**Pass:**", "**Fail:**", "**Inconclusive:**", "**Inconclusive next action:**", "**Stop condition:**"])
+        errors += require(
+            f"templates/{template}",
+            [
+                "status: hypothesis",
+                "evidence_status: observed | inferred | unknown",
+                "decision: ready_to_run | measurement_repair | revise | adopt | reject",
+                "execution_mode: internal_autorun | external_approval_required",
+                "resume_from:",
+                "external_action_authorized: false",
+                "## Bounded Hypothesis",
+                "## Minimal Test",
+                "**Execution mode:**",
+                "**Experiment record:**",
+                "**Pass:**",
+                "**Fail:**",
+                "**Inconclusive:**",
+                "**Inconclusive next action:**",
+                "**Stop condition:**",
+                "**Decision:** [ready_to_run | measurement_repair | revise | adopt | reject]",
+                "**External action authorized:** false",
+            ],
+        )
+    errors += require("templates/gtm-strategy.md", ["**Expected timeline:**", "## Content Strategy"])
     errors += require("ARCHITECTURE.md", ["~/.miraiji/state/current.md", "Evidence-gated decisions"])
 
     tracked = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in ROOT.rglob("*.md"))
