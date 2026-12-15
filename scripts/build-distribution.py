@@ -22,6 +22,21 @@ def skill_text(skill):
     return text.replace(source_reference, 'references/hypothesis-contract.md').encode('utf-8')
 
 
+def bundle_readme():
+    text = read('README.md').decode('utf-8')
+    old_keep = 'their `references/` folders must stay with them.'
+    new_keep = 'their `references/` and `templates/` folders must stay with them.'
+    if old_keep in text:
+        text = text.replace(old_keep, new_keep, 1)
+    old_carry = 'carry that contract in `references/`.'
+    new_carry = 'carry that contract in `references/` and canonical templates in `templates/`.'
+    if old_carry in text:
+        text = text.replace(old_carry, new_carry, 1)
+    if '`templates/`' not in text:
+        raise ValueError('bundle README.md must state that templates/ stays with each skill')
+    return text.encode('utf-8')
+
+
 def write_zip(path, entries):
     with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
         for name, content in sorted(entries.items()):
@@ -38,7 +53,8 @@ def build(output_dir):
         raise ValueError('Use a temporary output directory outside the repository')
     output_dir.mkdir(parents=True, exist_ok=True)
     shared = read('docs/hypothesis-contract.md')
-    bundle = {name: read(name) for name in ('README.md', 'LICENSE', 'VERSION', 'setup')}
+    bundle = {name: read(name) for name in ('LICENSE', 'VERSION', 'setup')}
+    bundle['README.md'] = bundle_readme()
     bundle['docs/hypothesis-contract.md'] = shared
     archives = []
     for skill, template in SKILLS.items():
@@ -76,7 +92,7 @@ See LICENSE for the MIT notice and warranty disclaimer; retain it on redistribut
         destination = output_dir / f'miraiji-{skill}.zip'
         write_zip(destination, entries)
         archives.append(destination)
-        for name in ('SKILL.md', 'references/hypothesis-contract.md'):
+        for name in ('SKILL.md', 'references/hypothesis-contract.md', f'templates/{template}'):
             bundle[f'{skill}/{name}'] = entries[name]
         bundle[f'templates/{template}'] = entries[f'templates/{template}']
     destination = output_dir / 'miraiji-phase1.zip'

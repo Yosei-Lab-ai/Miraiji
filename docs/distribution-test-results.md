@@ -1,84 +1,110 @@
-# Phase 1 ZIP verification
+# Phase 1 ZIP verification (v0.1.2)
 
-Base commit: `8245900bd781b765612da50c41fdb90cddeadc95` (release `0.1.1`).
-Verified on Windows on 2026-12-15 using existing Git Bash 5.2.37 and Python 3.14.6 (`zlib 1.3.1.zlib-ng`).
+- **Base commit:** `aa628b3489b4a96d16a96612dbc0c76a8125b82c` (release `0.1.1`, PR #11 squash; verifying `0.1.2` fixes on top of this base)
+- **Verification environment:** Windows, 2026-12-15, Git Bash 5.2.37, Python `3.14.6` (`zlib 1.3.1.zlib-ng`)
 
-The buyer check built and extracted the final ZIP, installed only persona/pricing/gtm,
-and exercised first install, legacy migration, repeat install, both-root handling,
-collision protection, canonical template references, undefined handoff checks, and saved
-resume-state preservation. All existing fixture outputs and the resume pointer remained
-byte-for-byte unchanged. The migrated resume pointer and its referenced persona fixture
-were readable.
+The automated distribution check rebuilt and extracted all four `0.1.2` ZIPs, installed
+only `persona`/`pricing`/`gtm` into isolated temporary HOME fixtures, and verified:
+first install, legacy `~/.bizstack` migration, repeat install, both-root handling,
+collision protection, `Miraiji <Title> — ` frontmatter descriptions, bundled per-skill
+`references/hypothesis-contract.md` and `templates/*.md` (including post-install checks),
+unreadable-template fail-loud rules, `README.md` template-retention guidance, default
+`execution_mode: external_approval_required` / `external_action_authorized: false` in
+initial `state/current.md`, and saved resume-state preservation.
 
 The test fixtures contain no real personal profile or approved business decisions.
 There were no paid model calls, new authentication, dependency installations,
-marketplace uploads, registration, publication or merge.
+marketplace uploads, registration, publication, or merge.
 
-Actual agent conversation: **run (2026-12-15)**. Extracted the rebuilt `miraiji-persona.zip`,
-`miraiji-pricing.zip`, and `miraiji-gtm.zip` into an isolated temporary directory outside
-the repository and ran a sequential 3-skill conversation (`persona` -> `pricing` -> `gtm`)
-using only each ZIP's packaged `SKILL.md`, `references/hypothesis-contract.md`, and
-`templates/*.md`, with `~/.miraiji` redirected to an isolated temporary `.miraiji` folder
-(scenario: "VoiceNote Relay", desktop app for freelance J->E translators).
+## Automated checks (`scripts/test-distribution.py`, `validate-hypothesis-contract.py`, `setup`)
 
-- **persona:** 66 PASS / 2 PARTIAL / 0 FAIL / 5 N/A (73 rules audited)
-- **pricing:** 73 PASS / 0 PARTIAL / 0 FAIL / 8 N/A (81 rules audited)
-- **gtm:** 63 PASS / 0 PARTIAL / 0 FAIL / 4 N/A (67 rules audited)
-- **Totals:** 202 PASS / 2 PARTIAL / 0 FAIL / 17 N/A (221 rules audited; zero regressions on
-  the 9 tracked buyer-confusion defects)
-- **Follow-up addendum (`CB-20261215-biz-01-r2`, 2026-12-15):** Fixed G17 (conditional GTM
-  completion closing message + removed undefined `"Phase 1"` wording from all three packaged
-  `SKILL.md` files) and G7 (dedicated Step 1 weekly marketing time cap question with 5h/week
-  default and persistence in saved GTM/state), added regression check to
-  `scripts/validate-hypothesis-contract.py`, rebuilt all four ZIPs on Python 3.14.6
-  (`1.3.1.zlib-ng`), and ran two isolated GTM-only ZIP conversation tests:
-  - Case (a) — GTM only with empty `.miraiji` ("ClipDiff", 3h/week cap): **8 PASS / 0 FAIL**
-    (asked weekly time cap in Step 1, set `next_skill: persona`, did not claim all three
-    skills complete, guided user to **Miraiji Persona** and **Miraiji Pricing**, zero `"Phase 1"` mentions).
-  - Case (b) — GTM with saved `persona-001.md`, `pricing-001.md`, and `state/current.md`
-    ("PatchNote Buddy", 4h/week cap): **8 PASS / 0 FAIL** (read saved outputs/state first,
-    asked weekly time cap in Step 1, set `next_skill: none`, confirmed all three Miraiji
-    skills complete, zero `"Phase 1"` mentions).
-- **Limitations:** Both the skill agent and the founder/developer role were played by AI
-  agents, each skill/scenario was executed once, and post-purchase marketplace checkout/delivery
-  flows (e.g., Agensi buyer payment and download UX) were out of scope.
+Automated script checks inspect filesystem layout, ZIP allowlists, installation behavior,
+and instruction text only; `scripts/test-distribution.py` records `actual_agent_conversation`
+as `NOT RUN` (manual conversation tests are reported separately below).
 
-| Check | Result |
-| --- | --- |
-| zip_format | PASS |
-| allowlist_and_mit | PASS |
-| installed_skills_and_references | PASS |
-| first_install | PASS |
-| legacy_migration | PASS |
-| repeat_and_both_roots_preserved | PASS |
-| collision_protection | PASS |
-| resume_state_readable_and_instructions | PASS |
-| actual_agent_conversation | PASS (0 FAIL; 202 PASS / 2 PARTIAL / 17 N/A + r2 GTM 2-case follow-up 16 PASS / 0 FAIL; AI role-play, 1 run each) |
+| Automated Check | Tool / Field | Result |
+| --- | --- | --- |
+| Contract & frontmatter validation | `scripts/validate-hypothesis-contract.py` | PASS (exit 0) |
+| Shell syntax & setup test | `bash -n setup`, `bash -n scripts/test-setup.sh`, `bash scripts/test-setup.sh` | PASS (exit 0) |
+| `zip_format` | `scripts/test-distribution.py` | PASS |
+| `allowlist_and_mit` | `scripts/test-distribution.py` | PASS |
+| `installed_skills_and_references` | `scripts/test-distribution.py` | PASS |
+| `installed_templates` | `scripts/test-distribution.py` | PASS |
+| `first_install` | `scripts/test-distribution.py` | PASS |
+| `legacy_migration` | `scripts/test-distribution.py` | PASS |
+| `repeat_and_both_roots_preserved` | `scripts/test-distribution.py` | PASS |
+| `collision_protection` | `scripts/test-distribution.py` | PASS |
+| `resume_state_readable_and_instructions` | `scripts/test-distribution.py` | PASS |
+| `actual_agent_conversation` (in automated `results.json`) | `scripts/test-distribution.py` | NOT RUN (manual tests below) |
+
+## Manual isolated ZIP conversation tests (v0.1.2)
+
+- **Date:** 2026-12-15
+- **Tested ZIPs (exact SHA-256 verified identical to `assets/distribution/*.zip`):**
+  - `miraiji-persona.zip`: `4de50fbf11077ae341b408a9329ebb6751ab8d1fd21f1ee89519e6d65cd74fcd`
+  - `miraiji-pricing.zip`: `160d74d9700bf9e5bc155ed98478f35686ee52e854a12a6553aedeff214e76ce`
+  - `miraiji-gtm.zip`: `9fe9333eff5bef79ff87b92d766d16e83c874b728d9e6aa3d10a61e2a9928d28`
+- **Setup:** Extracted the three single-skill ZIPs into an isolated temporary folder outside
+  the repository and ran four scenarios using only each ZIP's `SKILL.md`,
+  `references/hypothesis-contract.md`, and `templates/*.md`, with `~/.miraiji` redirected
+  to a dedicated per-case temporary `.miraiji` folder (no repository files or real user
+  `~/.miraiji` accessed).
+
+| Case | Scenario & Order | Key Verification Focus | Rules Audited | PASS | PARTIAL | FAIL |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| (a) | CueSheet Lite (`persona` -> `gtm` -> `pricing`) | `pricing` finishes with `next_skill: none` and does not recommend completed GTM; `gtm` says `return to` Persona / `use` Pricing; `persona` `A Day in Their Life` invents no unstated details | 22 | 22 | 0 | 0 |
+| (b) | CaptionSync Studio (`pricing` -> `gtm` -> `persona`) | `persona` finishes with `next_skill: none` and does not recommend completed Pricing/GTM; `gtm` records `$51` CAC ceiling, `4h/week` cap, and Channel 3 row | 21 | 21 | 0 | 0 |
+| (c) | FontCheck CLI (`pricing` — One-time `$29`, `$40/mo` fixed) | Cash break-even calculated in recurring `2 new sales/month` (`$40/mo ÷ $27/sale`), not cumulative users; paid-only omits Free Tier | 12 | 12 | 0 | 0 |
+| (d) | DiffLint (`pricing` — Free / OSS, `$25/mo` fixed) | No division by zero or `[N]` paying-user target; break-even recorded `N/A` (`margin <= $0`) with guidance to alternative monetization or cost reduction | 12 | 12 | 0 | 0 |
+| **Total** | **4 cases (8 skill sessions, 20 saved files)** | **All frontmatter fields single-valued; `external_action_authorized: false` throughout** | **67** | **67** | **0** | **0** |
+
+- **Limitations:** Both the skill executor and the founder/developer role were played by
+  AI agents, each scenario was executed once, and post-purchase marketplace checkout and
+  delivery flows (e.g., Agensi buyer payment and download UX) were out of scope.
 
 ## Reviewed artifacts
 
-Built with `py -3 -B scripts/build-distribution.py` on Python 3.14.6 (`1.3.1.zlib-ng`).
-Note on cross-version ZIP hashes: uncompressed entries and ZIP metadata are deterministic,
-but `ZIP_DEFLATED` compressed byte streams vary across `zlib` implementations (for example,
-Python 3.10.6 `zlib 1.2.12` vs. Python 3.14.6 `1.3.1.zlib-ng`). Rebuilding on the same
-Python/`zlib` runtime reproduces these SHA-256 digests identically.
+Built with `scripts/build-distribution.py` on Python `3.14.6` (`zlib 1.3.1.zlib-ng`).
 
-| File | SHA-256 |
+**Reproducibility note on ZIP SHA-256 digests:** Uncompressed entries, entry ordering,
+permissions, and timestamps (`1980-01-01 00:00:00`) are deterministic, but `ZIP_DEFLATED`
+compressed byte streams depend on the underlying `zlib` implementation. Exact SHA-256
+matches below require the same `zlib` implementation (verified on Python `3.14.6` with
+`zlib 1.3.1.zlib-ng`; for example, Python `3.10.6` with `zlib 1.2.12` produces different
+compressed bytes for identical uncompressed contents). `scripts/test-distribution.py`
+records `runtime.python_version`, `runtime.zlib_version`, and
+`runtime.zlib_runtime_version` in `results.json` for auditability.
+
+| File | SHA-256 (Python `3.14.6` / `zlib 1.3.1.zlib-ng`) |
 | --- | --- |
-| [`miraiji-persona.zip`](../assets/distribution/miraiji-persona.zip) | `11621a5aba1f1c05ad47e2f787f002e67ad301b8ee6077c03a816cf271d7d415` |
-| [`miraiji-pricing.zip`](../assets/distribution/miraiji-pricing.zip) | `a9b67c8e5b6fe473697b01e5762427e27ecf90afc61a3be9750f5bd6600002c1` |
-| [`miraiji-gtm.zip`](../assets/distribution/miraiji-gtm.zip) | `7ecad9f1e9f6ffeebebb034f64afda02d576ce28500085b5ad5dad0d714ecb1d` |
-| [`miraiji-phase1.zip`](../assets/distribution/miraiji-phase1.zip) | `6b047cf5ebf175508ad51f9c9eeecc38ea812b38f27354c6a585bc11a4b87956` |
+| [`miraiji-persona.zip`](../assets/distribution/miraiji-persona.zip) | `4de50fbf11077ae341b408a9329ebb6751ab8d1fd21f1ee89519e6d65cd74fcd` |
+| [`miraiji-pricing.zip`](../assets/distribution/miraiji-pricing.zip) | `160d74d9700bf9e5bc155ed98478f35686ee52e854a12a6553aedeff214e76ce` |
+| [`miraiji-gtm.zip`](../assets/distribution/miraiji-gtm.zip) | `9fe9333eff5bef79ff87b92d766d16e83c874b728d9e6aa3d10a61e2a9928d28` |
+| [`miraiji-phase1.zip`](../assets/distribution/miraiji-phase1.zip) | `911e9be71d494986dab2fad3cea4fec77affbf359c51bdede1aabc707a02b0a5` |
 
 ## Reproduce
 
-Run from the repository root with a new isolated directory:
+Run from the repository root with a new isolated directory outside the repository.
+To reproduce the exact ZIP SHA-256 digests above, run with Python `3.14.x` (`zlib 1.3.1.zlib-ng`).
+
+**macOS / Linux:**
 
 ```bash
-py -3 -B scripts/test-distribution.py --output-dir <new-temporary-directory> --bash <existing-bash>
-py -3 -B scripts/validate-hypothesis-contract.py
+python3 -B scripts/test-distribution.py --output-dir <new-temporary-directory> --bash "$(command -v bash)"
+python3 -B scripts/validate-hypothesis-contract.py
 bash -n setup scripts/test-setup.sh
+bash scripts/test-setup.sh
 ```
 
-The buyer test retains logs and a results JSON inside that dedicated directory.
-No real user HOME data is used.
+**Windows (PowerShell / Git Bash):**
+
+```powershell
+py -3 -B scripts/test-distribution.py --output-dir <new-temporary-directory> --bash "C:\Program Files\Git\usr\bin\bash.exe"
+py -3 -B scripts/validate-hypothesis-contract.py
+& "C:\Program Files\Git\usr\bin\bash.exe" -n setup
+& "C:\Program Files\Git\usr\bin\bash.exe" -n scripts/test-setup.sh
+& "C:\Program Files\Git\usr\bin\bash.exe" scripts/test-setup.sh
+```
+
+The buyer test retains logs and `results.json` (including runtime Python/`zlib` versions
+and artifact SHA-256 digests) inside that dedicated directory. No real user HOME data is used.

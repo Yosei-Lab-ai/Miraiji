@@ -1,8 +1,8 @@
 ---
 status: hypothesis
-evidence_status: observed | inferred | unknown
-decision: ready_to_run | measurement_repair | revise | adopt | reject
-execution_mode: internal_autorun | external_approval_required
+evidence_status: observed | inferred | unknown # choose one value only
+decision: ready_to_run | measurement_repair | revise | adopt | reject # choose one value only
+execution_mode: internal_autorun | external_approval_required # choose one value only
 resume_from: [concrete next step, pending experiment review, or build-plan handoff]
 external_action_authorized: false
 ---
@@ -12,6 +12,7 @@ external_action_authorized: false
 **Created:** [date]
 **Persona:** [Link to persona file if exists]
 **Pricing:** [Link to pricing file if exists]
+**CAC ceiling:** [$X (formula and margin unit; retention/LTV labeled inferred until observed) | $0 (Free/OSS or non-positive direct margin) | unknown (pricing not yet completed)]
 
 ## Positioning
 For **[target]** who **[need]**, **[product]** is a **[category]** that **[benefit]**.
@@ -99,15 +100,18 @@ Unlike **[alternative]**, we **[differentiator]**.
 9. ...
 
 ## Weekly Marketing Time Budget
+- **Founder's stated weekly cap:** [Xh/week | unknown (default cap: 5h/week)]
+
 | Activity | Hours/week |
 |----------|-----------|
 | [Channel 1] content | [X]h |
 | [Channel 2] content | [X]h |
+| [Channel 3] content | [X]h |
 | Community engagement | [X]h |
 | DMs/outreach | [X]h |
 | **Total** | **[X]h** |
 
-*Must stay within the founder's available marketing hours (and never above 5 hours/week).*
+*Must stay within the founder's stated weekly cap (and never above 5 hours/week).*
 
 ## Bounded Hypothesis
 - **Specific situation:** [Target user, context, and discovery moment]

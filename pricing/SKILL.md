@@ -1,6 +1,6 @@
 ---
 name: pricing
-description: Design your pricing model, tier structure, and break-even analysis. Reads persona data for willingness-to-pay inputs. Outputs engineering requirements for billing, authentication, and usage limits.
+description: Miraiji Pricing — Design your pricing model, tier structure, and break-even analysis. Reads persona data for willingness-to-pay inputs. Outputs engineering requirements for billing, authentication, and usage limits.
 user-invocable: true
 ---
 
@@ -56,7 +56,7 @@ Present the options with pros/cons tailored to their product:
 | Model | Best For | Pros | Cons |
 |-------|----------|------|------|
 | **Free / OSS** | Developer tools, market capture | Fast adoption, community | No revenue, need alt monetization |
-| **Freemium** | SaaS with clear value tiers | Low friction, upsell path | Free tier cost, conversion <5% |
+| **Freemium** | SaaS with clear value tiers | Low friction, upsell path | Free tier cost, conversion often <5% (inferred benchmark) |
 | **Subscription** | Ongoing value delivery | Predictable revenue, LTV | Churn risk, payment fatigue |
 | **One-time purchase** | Plugins, templates, tools | Simple, no churn | No recurring revenue, support burden |
 | **Usage-based** | API, compute, storage | Fair pricing, scales | Unpredictable revenue, billing complexity |
@@ -71,7 +71,7 @@ This skill does not browse the web for live competitor prices. If the user provi
 
 "Who are your closest competitors and what do they charge? Let's map the price landscape."
 
-Mark any unverified competitor prices supplied from memory as `inferred` / unverified. Build a comparison table:
+Label any unverified competitor prices supplied from memory as `unknown` (for example, `unknown (founder-recalled from memory, unverified)`) — never `observed`. Label any positioning or price proposal derived using those unverified figures as `inferred`, matching `../docs/hypothesis-contract.md`. Build a comparison table:
 
 ```
 Competitor A: $X/mo — [what's included]
@@ -102,7 +102,12 @@ For each tier, specify the **engineering requirements**:
 
 ### Step 5: Break-Even Analysis
 
-Ask the user for their actual monthly fixed cash costs, variable cost per user, and whether they also want a founder-time target included. Don't guess. Calculate cash break-even separately from optional time-inclusive break-even:
+Ask the user for their actual monthly fixed cash costs, variable cost per unit (matching the chosen pricing model), and whether they also want a founder-time target included. Don't guess. Calculate cash break-even separately from optional time-inclusive break-even, using the unit and period that match the selected pricing model:
+
+- **Subscription / Freemium (recurring):** Compute `price/user/mo - variable cost/user/mo = net margin/user/mo`. Break-even is **`[N] active paying users`** (recurring monthly margin covers monthly fixed costs).
+- **One-time purchase:** Compute `price/sale - variable cost/sale = net margin/sale`. Because fixed costs recur monthly, break-even is `monthly fixed costs ÷ net margin/sale` = **`[N] new sales/month`** (not cumulative lifetime buyers).
+- **Usage-based:** State the billing unit (`$/<unit>`), compute `net margin/<unit>`, and express break-even as **`[N] billed units/month`** (and optionally estimated active customers/month labeled `inferred` if usage per customer is estimated).
+- **Free / OSS or non-positive unit margin (`net margin <= $0`):** **Do not divide by zero or output a negative or fabricated break-even count.** Record `Cash break-even: N/A (not achievable with current direct-price unit economics — net margin is $0 or negative)` and `Time-inclusive break-even: N/A`, and guide the user to either (a) define a concrete alternative monetization path (sponsorship, hosted tier, support contracts, consulting, dual license — per Rule 2) and evaluate unit economics on that stream, or (b) reduce variable/fixed costs or raise the price until net margin is positive.
 
 ```
 Monthly fixed cash costs:
@@ -112,16 +117,23 @@ Monthly fixed cash costs:
   Tools/services: $___
   Total cash:     $___/mo
 
-Per-user economics:
-  Price per user:           $___/mo
-  Variable cost per user:   $___/mo (include payment fees if known, or state excluded/unknown)
-  Margin per user:          $___/mo
+Per-unit economics (match chosen pricing model):
+  Pricing unit:          [recurring per user/mo | one-time per sale | usage-based per <unit> | Free / OSS]
+  Price per unit:        $___ [/user/mo | /sale | /unit | $0]
+  Variable cost/unit:    $___ [/user/mo | /sale | /unit] (include payment fees if known, or state excluded/unknown)
+  Net margin per unit:   $___ [/user/mo | /sale | /unit]
 
-Cash break-even (covers direct cash costs only):
-  $___/mo ÷ $___/user = [N_cash] paying users
+If net margin per unit > $0:
+  Cash break-even (covers direct cash costs only):
+    $___/mo ÷ $___/unit = [N_cash] [active paying users | new sales/month | billed units/month]
 
-Time-inclusive break-even (optional, only if founder states a monthly/hourly target):
-  ($___/mo cash + $___/mo founder time) ÷ $___/user = [N_time] paying users
+  Time-inclusive break-even (optional, only if founder states a monthly/hourly target):
+    ($___/mo cash + $___/mo founder time) ÷ $___/unit = [N_time] [active paying users | new sales/month | billed units/month]
+
+If Free / OSS or net margin per unit <= $0:
+  Cash break-even:           N/A — break-even not achievable with current direct-price unit margin (<= $0)
+  Time-inclusive break-even: N/A
+  Required next step:        Define an alternative monetization path or adjust pricing/costs so unit margin > $0.
 ```
 
 ### Step 6: Access Limits & Engineering Spec
@@ -139,20 +151,37 @@ ACCESS / LIMIT ENFORCEMENT SPEC (for your own technical design or implementation
 
 ## Output
 
-Read the canonical output template at `templates/pricing.md` (packaged alongside this skill; `../templates/pricing.md` in a repository or three-skill bundle checkout) before writing the file, and use it as the single output structure — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `Bounded Hypothesis`, and `Minimal Test`. Omit the Free Tier subsection if the chosen model is paid-only.
+Read the canonical output template at `templates/pricing.md` (packaged alongside this skill in single-skill ZIPs and the three-skill bundle; `../templates/pricing.md` in a source repository checkout) before writing the file, and use it as the single output structure — including its YAML frontmatter (`status`, `evidence_status`, `decision`, `execution_mode`, `resume_from`, `external_action_authorized: false`), `Bounded Hypothesis`, and `Minimal Test`. If the template file cannot be read, tell the user that the canonical template is missing or unreadable and stop — do not invent your own output format. Replace each pipe-separated frontmatter option list (`evidence_status`, `decision`, `execution_mode`) with a single chosen value (never save the option list or `# choose one value only` comment verbatim). Omit the Free Tier subsection if the chosen model is paid-only.
 
 Check existing IDs in `~/.miraiji/pricing/` and choose the next unused numeric ID. Save the pricing document to `~/.miraiji/pricing/pricing-[NNN].md`.
 
 Follow `../docs/hypothesis-contract.md`:
 - Save the executable experiment record at `~/.miraiji/experiments/exp-[NNN]-pricing-[slug].md` (using the next unused 3-digit `NNN` across `~/.miraiji/experiments/`).
-- Run `internal_autorun` only when existing authorized local data genuinely tests the riskiest assumption; do not manufacture a synthetic internal test or treat break-even arithmetic as demand evidence. For customer-facing or outbound pricing tests, set `execution_mode: external_approval_required`, save the exact test plan, and request one explicit approval.
-- Update `~/.miraiji/state/current.md` with `project`, `last_completed`, `next_skill: gtm`, `resume_from`, `output_refs`, `pending_hypothesis`, and `external_action_authorized: false`.
+- Run `internal_autorun` only when existing authorized local data genuinely tests the riskiest assumption; do not manufacture a synthetic internal test or treat break-even arithmetic as demand evidence. If `execution_mode: internal_autorun` and the required local data/tools exist, run the local check in this session and record the observed result and canonical `decision` (`adopt | revise | measurement_repair | reject`) in both the experiment record and pricing document. For customer-facing or outbound pricing tests, set `execution_mode: external_approval_required`, save the exact test plan, and request one explicit approval.
+- Update `~/.miraiji/state/current.md` after checking `~/.miraiji/state/current.md` and saved outputs in `~/.miraiji/personas/` and `~/.miraiji/gtm/` for this project:
+  - Record `project`, `last_completed`, `output_refs`, `pending_hypothesis`, and `external_action_authorized: false`.
+  - Set `next_skill: none` **only** when `persona`, `pricing`, and `gtm` are all verified complete for this project (set `resume_from` to the concrete next step: acting on the executed `internal_autorun` decision, reviewing the pending experiment record for approval, or bringing Engineering Requirements into your technical design/implementation backlog).
+  - Otherwise set `next_skill` to an uncompleted skill (`gtm` if GTM is uncompleted, else `persona`), and list any other uncompleted skill in `resume_from`.
 
 ## Connection to Other Skills
 
-After saving, remind the user:
-- Bring the **Engineering Requirements** section into your own technical design or implementation backlog (auth, billing, usage tracking, and limit enforcement — no separate skill required)
-- If GTM isn't done yet, recommend **Miraiji GTM** (or `/gtm` if installed locally) next
-- The break-even user count feeds into **Miraiji GTM**'s first-100-users strategy
+After saving, check `~/.miraiji/state/current.md` and saved outputs in `~/.miraiji/personas/` and `~/.miraiji/gtm/` to verify whether **Miraiji Persona** and **Miraiji GTM** are already completed for this project.
 
-Say: "Pricing design saved. Bring the Engineering Requirements section into your own technical design or implementation backlog (no separate skill required). Next recommended step: load the **Miraiji GTM** skill (or run `/gtm` if installed locally) to plan how to reach those [N] paying users ([state clearly whether N is cash break-even or time-inclusive break-even])."
+Remind the user:
+- Bring the **Engineering Requirements** section into your own technical design or implementation backlog (auth, billing, usage tracking, and limit enforcement — no separate skill required)
+- If **Miraiji GTM** is not yet completed, it (or `/gtm` if installed locally) can use the positive-margin break-even target and net margin unit (or organic/community strategy if Free / OSS)
+- If **Miraiji Persona** is not yet completed, it (or `/persona` if installed locally) can sharpen target-user willingness-to-pay and adoption barriers
+
+Choose the closing message based on verified completion, experiment execution state, and break-even validity:
+- **Test-status next step:**
+  - If `execution_mode: internal_autorun` was already executed in this session: state the observed test result, the recorded canonical `decision` (`adopt`, `revise`, `measurement_repair`, or `reject`), and the concrete next action for that decision.
+  - Otherwise (`execution_mode: external_approval_required` or not yet executed): tell the user to review the pending bounded test in `~/.miraiji/experiments/` and decide whether to approve running it.
+- **Only if both persona and gtm are verified complete for this project**:
+  Do **not** recommend running GTM or Persona again.
+  Say: "Pricing design saved. Based on your saved outputs and state, all three Miraiji skills (Miraiji Persona, Miraiji Pricing, and Miraiji GTM) are now complete. Next concrete step (no additional skill required): [insert the test-status next step above], and bring the Engineering Requirements section into your own technical design or implementation backlog alongside your saved persona adoption barriers and GTM positioning."
+- **Otherwise (if gtm, persona, or both are not yet complete)**:
+  Do **not** claim all three skills are complete, and name **only** the uncompleted skill(s).
+  - When recommending **Miraiji GTM** (only if GTM is uncompleted):
+    - **If net margin per unit > $0**: cite the exact break-even target and unit (`[N] active paying users` for subscriptions, `[N] new sales/month` for one-time purchases, or `[N] billed units/month` for usage-based, stating clearly whether `[N]` is cash or time-inclusive break-even).
+    - **If Free / OSS or net margin per unit <= $0**: do **not** output a `[N]` break-even count; state that direct-price break-even is not achievable / N/A under current unit economics, recommend reviewing the monetization path or cost structure, and note **Miraiji GTM** only for planning organic/community reach around that monetization path.
+  Say: "Pricing design saved. Bring the Engineering Requirements section into your own technical design or implementation backlog and [insert the test-status next step above] (no additional skill required). If you want to complete the remaining Miraiji skill(s), load [name only the uncompleted skill(s): **Miraiji GTM** (or `/gtm` if installed locally) — with the positive-margin break-even target/unit or monetization-review note above — and/or **Miraiji Persona** (or `/persona` if installed locally)]."

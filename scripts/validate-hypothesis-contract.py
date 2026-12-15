@@ -14,8 +14,21 @@ def require(path: str, needles: list[str]) -> list[str]:
 
 def main() -> int:
     errors: list[str] = []
-    errors += require("setup", ["SKILLS=(persona pricing gtm", "LEGACY_DATA_DIR", ".miraiji", "state/current.md", "internal_autorun", "do not authorize launch"])
-    errors += require("scripts/test-setup.sh", ["persona-001.md", "legacy-data-migration", "internal_autorun"])
+    errors += require("setup", [
+        "SKILLS=(persona pricing gtm",
+        "LEGACY_DATA_DIR",
+        ".miraiji",
+        "state/current.md",
+        "execution_mode: external_approval_required",
+        "external_action_authorized: false",
+        "do not authorize launch",
+    ])
+    errors += require("scripts/test-setup.sh", [
+        "persona-001.md",
+        "legacy-data-migration",
+        "execution_mode: external_approval_required",
+        "external_action_authorized: false",
+    ])
     contract_fields = [
         "Specific situation",
         "Problem",
@@ -36,24 +49,30 @@ def main() -> int:
         "next_skill: [persona | pricing | gtm | none]",
         "Evidence status definitions",
         "external_action_authorized: false",
+        "single chosen value",
     ]
     errors += require("docs/hypothesis-contract.md", contract_fields)
     skill_templates = {
-        "persona": "persona.md",
-        "pricing": "pricing.md",
-        "gtm": "gtm-strategy.md",
+        "persona": ("Persona", "persona.md"),
+        "pricing": ("Pricing", "pricing.md"),
+        "gtm": ("GTM", "gtm-strategy.md"),
     }
-    for skill, template in skill_templates.items():
+    for skill, (title, template) in skill_templates.items():
         errors += require(
             f"{skill}/SKILL.md",
             [
+                f"name: {skill}",
+                f"description: Miraiji {title} — ",
                 "hypothesis-contract.md",
                 f"templates/{template}",
+                "do not invent your own output format",
+                "single chosen value",
                 "Bounded Hypothesis",
                 "Minimal Test",
                 "internal_autorun",
                 "measurement_repair",
                 "external_action_authorized: false",
+                "next_skill: none",
                 "## Resume before asking questions",
                 "read",
                 "output_refs",
@@ -61,7 +80,6 @@ def main() -> int:
                 f"exp-[NNN]-{skill}-[slug].md",
             ],
         )
-    errors += require("gtm/SKILL.md", ["next_skill: none"])
     gtm_text = (ROOT / "gtm/SKILL.md").read_text(encoding="utf-8")
     if "You have completed all three" in gtm_text:
         errors.append("gtm/SKILL.md: unconditional 'You have completed all three' closing statement remains")
@@ -70,9 +88,9 @@ def main() -> int:
             f"templates/{template}",
             [
                 "status: hypothesis",
-                "evidence_status: observed | inferred | unknown",
-                "decision: ready_to_run | measurement_repair | revise | adopt | reject",
-                "execution_mode: internal_autorun | external_approval_required",
+                "evidence_status: observed | inferred | unknown # choose one value only",
+                "decision: ready_to_run | measurement_repair | revise | adopt | reject # choose one value only",
+                "execution_mode: internal_autorun | external_approval_required # choose one value only",
                 "resume_from:",
                 "external_action_authorized: false",
                 "## Bounded Hypothesis",
@@ -88,7 +106,16 @@ def main() -> int:
                 "**External action authorized:** false",
             ],
         )
-    errors += require("templates/gtm-strategy.md", ["**Expected timeline:**", "## Content Strategy"])
+    errors += require(
+        "templates/gtm-strategy.md",
+        [
+            "**CAC ceiling:**",
+            "**Expected timeline:**",
+            "## Content Strategy",
+            "**Founder's stated weekly cap:**",
+            "| [Channel 3] content |",
+        ],
+    )
     errors += require("ARCHITECTURE.md", ["~/.miraiji/state/current.md", "Evidence-gated decisions"])
 
     tracked = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in ROOT.rglob("*.md"))
@@ -98,6 +125,8 @@ def main() -> int:
     setup_text = (ROOT / "setup").read_text(encoding="utf-8")
     if any(line.strip() == 'DATA_DIR="${HOME}/.bizstack"' for line in setup_text.splitlines()):
         errors.append("legacy data root remains the canonical write target")
+    if "execution_mode: internal_autorun" in setup_text:
+        errors.append("setup must not write execution_mode: internal_autorun as the default state")
 
     if errors:
         print("[FAIL] Miraiji hypothesis contract")
