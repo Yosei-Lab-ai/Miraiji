@@ -37,18 +37,18 @@ link_skill() {
     if [ -e "$target" ] || [ -L "$target" ]; then
         echo "[FAIL] ${target} already exists and is not the expected Miraiji link." >&2
         echo "       Move it aside explicitly, then rerun setup." >&2
-        exit 2
+        return 1
     fi
 
     case "$(uname -s)" in
         MINGW*|MSYS*|CYGWIN*)
             if ! command -v cmd.exe >/dev/null 2>&1 || ! command -v cygpath >/dev/null 2>&1; then
                 echo "[FAIL] Windows junction setup requires cmd.exe and cygpath." >&2
-                exit 2
+                return 1
             fi
-            MSYS_NO_PATHCONV=1 cmd.exe /c mklink /J "$(cygpath -w "$target")" "$(cygpath -w "$source")" >/dev/null
+            MSYS_NO_PATHCONV=1 cmd.exe /c mklink /J "$(cygpath -w "$target")" "$(cygpath -w "$source")" >/dev/null || return 1
             ;;
-        *) ln -s "$source" "$target" ;;
+        *) ln -s "$source" "$target" || return 1 ;;
     esac
     echo "[done] /${skill}: ${target} -> ${source}"
 }
@@ -61,21 +61,24 @@ template_for_skill() {
     esac
 }
 
-echo "=== Miraiji Setup ==="
-for skill in "${SKILLS[@]}"; do
+check_skill() {
+    local skill="$1" template
     template="$(template_for_skill "$skill")"
     if [ ! -f "${MIRAIJI_DIR}/${skill}/SKILL.md" ]; then
         echo "[FAIL] Missing ${skill}/SKILL.md; keep the distribution together." >&2
-        exit 2
+        return 1
     fi
     if [ ! -f "${MIRAIJI_DIR}/${skill}/templates/${template}" ] && [ ! -f "${MIRAIJI_DIR}/templates/${template}" ]; then
         echo "[FAIL] Missing template ${template} for ${skill}; keep templates/ with the distribution." >&2
-        exit 2
+        return 1
     fi
-done
+}
+
+echo "=== Miraiji Setup ==="
 mkdir -p "$SKILLS_ROOT"
+FAILED_SKILLS=()
 for skill in "${SKILLS[@]}"; do
-    link_skill "$skill"
+    { check_skill "$skill" && link_skill "$skill"; } || FAILED_SKILLS+=("/${skill}")
 done
 
 LAST_COMPLETED=setup
@@ -108,6 +111,10 @@ if [ ! -e "$DATA_DIR/state/current.md" ]; then
 fi
 
 echo ""
+if [ "${#FAILED_SKILLS[@]}" -gt 0 ]; then
+    echo "[FAIL] Not linked: ${FAILED_SKILLS[*]}. The other skills are ready. Fix the lines marked [FAIL] above, then rerun setup." >&2
+    exit 2
+fi
 echo "=== Miraiji installed ==="
 echo "Data root: ${DATA_DIR}"
 echo "Resume pointer: ${DATA_DIR}/state/current.md"

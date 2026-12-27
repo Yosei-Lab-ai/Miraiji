@@ -40,8 +40,9 @@ bash setup
 
 Keep that folder in place: installed commands link to it. Do not copy only the
 SKILL.md files; their `references/` folders must stay with them. If a command
-directory already belongs to another installation, setup stops without replacing
-it. Resolve that collision explicitly; do not delete another user's skills.
+directory already belongs to another installation, setup leaves it as is, links
+the other skills, and exits with an error that names the ones it skipped.
+Resolve that collision explicitly; do not delete another user's skills.
 Rerunning setup from the same folder preserves saved data and resume state.
 
 The free source installation uses the same command:
