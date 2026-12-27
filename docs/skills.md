@@ -409,7 +409,7 @@ USERS 51-100 (Content + Word-of-Mouth — Week 7-12):
 | DMs/outreach | 0.5h |
 | **Total** | **4h** |
 
-> That leaves you 36+ hours for building. GTM strategy saved. You now have your persona, pricing, and go-to-market plan. You're ready for `/plan-eng-review` — bring the pricing engineering requirements and this GTM context to your engineering planning session.
+> That leaves you 36+ hours for building. GTM strategy saved. You now have your persona, pricing, and go-to-market plan. Bring the pricing engineering requirements and this GTM context into your own technical design and build plan (or gstack's `/plan-eng-review` if you use gstack).
 
 ---
 
